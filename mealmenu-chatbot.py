@@ -21,11 +21,20 @@ MENU_DATA = {
 }
 
 WEATHER_MENU_DATA = {
-    "rain": ["파전", "칼국수", "짬뽕", "김치찌개"],
-    "clear": ["냉면", "소바", "샐러드", "비빔밥"],
-    "hot": ["삼계탕", "냉면", "콩국수", "초계국수"],
-    "cold": ["된장찌개", "김치찌개", "만둣국", "곰탕"],
-    "clouds": ["제육덮밥", "돈까스", "짜장면", "샌드위치"],
+    "점심": {
+        "rain": ["칼국수", "수제비", "김치전"],
+        "clear": ["냉면", "비빔밥", "샐러드"],
+        "hot": ["초계국수", "콩국수", "물회"],
+        "cold": ["순대국", "뼈해장국", "만둣국"],
+        "clouds": ["제육덮밥", "돈까스", "샌드위치"],
+    },
+    "저녁": {
+        "rain": ["파전", "짬뽕", "감자탕"],
+        "clear": ["삼겹살", "회", "치킨"],
+        "hot": ["장어구이", "보쌈", "맥주와 나초"],
+        "cold": ["김치찌개", "어묵탕", "불닭"],
+        "clouds": ["찜닭", "고추잡채", "피자"],
+    }
 }
 
 def get_weather(city):
@@ -64,7 +73,7 @@ def recommend_menu(meal_type, category=None, weather=None):
     주어진 조건에 따라 메뉴를 추천합니다.
     """
     if weather:
-        menu_list = WEATHER_MENU_DATA.get(weather)
+        menu_list = WEATHER_MENU_DATA.get(meal_type, {}).get(weather)
         if menu_list:
             return random.choice(menu_list)
         return "날씨에 맞는 메뉴를 찾지 못했어요. 다른 추천을 시도해 보세요."
@@ -114,13 +123,18 @@ def main():
                 print("-> 죄송합니다. 유효한 음식 종류를 입력해주세요.")
 
         elif recommend_type == "2":
+            meal_type_input = input("어떤 식사 메뉴를 추천해 드릴까요? (점심, 저녁): ")
+            if meal_type_input not in ["점심", "저녁"]:
+                print("-> '점심' 또는 '저녁' 중에서 선택해주세요.")
+                continue
+
             city = input("현재 계신 도시를 입력해주세요 (예: Seoul): ")
             weather, temp = get_weather(city)
             
             if weather:
                 print(f"-> 현재 {city}의 날씨는 {weather}, 온도는 {temp}°C 입니다.")
-                recommended_menu = recommend_menu(None, weather=weather)
-                print(f"-> 이런 날씨에는 '{recommended_menu}' 어떠세요?")
+                recommended_menu = recommend_menu(meal_type_input, weather=weather)
+                print(f"-> 이런 날씨에는 '{recommended_menu}' ({meal_type_input}) 어떠세요?")
             else:
                 print(f"-> {temp}") # temp 변수에 오류 메시지가 담겨 있음
 
